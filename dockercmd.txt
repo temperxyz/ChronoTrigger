@@ -1,0 +1,31 @@
+# 1. Go to project directory
+cd ~/Desktop/OSProj
+
+# 2. Build the image
+docker build . -t temperxyz/chrono-rift:latest
+
+# 3. Login to Docker Hub
+docker login
+
+# 4. Push to Docker Hub
+docker push temperxyz/chrono-rift:latest
+
+# 5. Pull the image (from anywhere)
+docker pull temperxyz/chrono-rift:latest
+
+# 6. Run the container with display and audio fix
+xhost +local:docker
+docker run -it \
+  -e DISPLAY=$DISPLAY \
+  -v /tmp/.X11-unix:/tmp/.X11-unix \
+  --device /dev/snd \
+  -e PULSE_SERVER=unix:${XDG_RUNTIME_DIR}/pulse/native \
+  -v ${XDG_RUNTIME_DIR}/pulse/native:${XDG_RUNTIME_DIR}/pulse/native \
+  temperxyz/chrono-rift:latest
+
+# 7. In second terminal — copy project files into container
+docker cp ~/Desktop/OSProj/. <container_id>:/app/
+
+# 8. Inside container — compile and run
+make
+bash run.sh
